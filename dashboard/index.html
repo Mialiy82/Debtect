@@ -1,5 +1,1468 @@
+
 <!DOCTYPE html>
 <html lang="fr">
-<head><meta charset="utf-8"><title>Debtect — Dashboard</title></head>
-<body><p>Dashboard à construire.</p></body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debtect | Analyse technique</title>
+
+    <style>
+        :root {
+            --background: #F9FAFB;
+            --surface: #FFFFFF;
+            --primary: #1A1D2E;
+            --secondary: #35ACBE;
+            --accent: #7DE2DF;
+            --muted: #737B8C;
+            --border: #E5E9EF;
+            --danger: #D94F5C;
+            --success: #269B75;
+            --warning: #D99A35;
+            --soft-blue: #EAF7F9;
+            --soft-teal: #E9F9F7;
+            --shadow: 0 4px 18px rgba(26, 29, 46, 0.045);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--primary);
+            font-family: Inter, -apple-system, BlinkMacSystemFont,
+                "Segoe UI", Arial, sans-serif;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        button, input {
+            font: inherit;
+        }
+
+        .container {
+            width: min(1400px, calc(100% - 48px));
+            margin: 0 auto;
+        }
+
+        /* HEADER */
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 28px 0;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: var(--accent);
+            color: var(--primary);
+            font-size: 23px;
+            font-weight: 800;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 22px;
+            letter-spacing: -0.5px;
+        }
+
+        .brand p {
+            margin: 2px 0 0;
+            color: #B9C1D1;
+            font-size: 12px;
+        }
+
+        .header-tag {
+            color: var(--accent);
+            border: 1px solid #ffffff30;
+            border-radius: 20px;
+            padding: 6px 13px;
+            font-size: 12px;
+        }
+
+        /* MAIN */
+
+        main {
+            padding: 30px 0 55px;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .section-heading h2 {
+            margin: 0;
+            font-size: 18px;
+            letter-spacing: -0.3px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            margin: 4px 0 0;
+            font-size: 13px;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 22px;
+        }
+
+        /* IMPORT */
+
+        .import-panel {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .import-description strong {
+            display: block;
+            font-size: 14px;
+        }
+
+        .import-description span {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .file-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            background: var(--primary);
+            color: white;
+            border-radius: 8px;
+            padding: 11px 17px;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-weight: 600;
+        }
+
+        .file-label:hover {
+            background: var(--secondary);
+        }
+
+        #fichier {
+            display: none;
+        }
+
+        #nom-fichier {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        #erreur {
+            display: none;
+            background: #FFF0F0;
+            color: var(--danger);
+            border: 1px solid #F4CACA;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-top: 14px;
+        }
+
+        /* SUMMARY */
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 19px;
+            box-shadow: var(--shadow);
+            min-width: 0;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            display: block;
+            margin-top: 9px;
+            font-size: 27px;
+            font-weight: 750;
+            letter-spacing: -1px;
+            overflow-wrap: anywhere;
+        }
+
+        .stat-note {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .stat-card.accent {
+            border-top: 3px solid var(--secondary);
+        }
+
+        .stat-card.teal {
+            border-top: 3px solid var(--accent);
+        }
+
+        .stat-card.danger {
+            border-top: 3px solid var(--danger);
+        }
+
+        .stat-card.dark {
+            border-top: 3px solid var(--primary);
+        }
+
+        .project-info {
+            margin-top: 15px;
+            color: var(--muted);
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .project-info strong {
+            color: var(--primary);
+        }
+
+        /* TABLE */
+
+        .table-intro {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .table-intro p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .result-count {
+            color: var(--secondary);
+            background: var(--soft-blue);
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .sort-guide {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 9px;
+            margin-bottom: 17px;
+        }
+
+        .sort-item {
+            background: var(--background);
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            border-radius: 8px;
+        }
+
+        .sort-item strong {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 3px;
+        }
+
+        .sort-item span {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #F0F3F7;
+            color: var(--primary);
+            padding: 12px 14px;
+            font-size: 12px;
+            text-align: left;
+            font-weight: 700;
+        }
+
+        th[data-colonne] {
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.15s;
+        }
+
+        th[data-colonne]:hover {
+            background: #DDF3F3;
+        }
+
+        th.active-sort {
+            color: #167F91;
+            background: #DDF3F3;
+        }
+
+        .sort-arrow {
+            margin-left: 5px;
+            font-size: 11px;
+        }
+
+        td {
+            padding: 12px 14px;
+            border-top: 1px solid var(--border);
+            font-size: 12px;
+        }
+
+        tbody tr {
+            transition: background 0.15s;
+            cursor: pointer;
+        }
+
+        tbody tr:hover {
+            background: #F0FAFA;
+        }
+
+        tbody tr.selected {
+            background: #E5F8F6;
+        }
+
+        td.path {
+            max-width: 450px;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            font-weight: 550;
+        }
+
+        td.number {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .rank {
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .score {
+            color: #167F91;
+            font-weight: 750;
+        }
+
+        #recherche-fichier {
+            display: block;
+            width: min(400px, 100%);
+            margin-top: 10px;
+            padding: 11px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            outline: none;
+            background: var(--background);
+            color: var(--primary);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        #recherche-fichier:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px #35ACBE20;
+        }
+
+        #recherche-fichier::placeholder {
+            color: #9AA2AF;
+        }
+
+        .table-footer {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 12px;
+        }
+
+        /* GRAPH */
+
+        .graph-legend {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--secondary);
+        }
+
+        /* Point du fichier actuellement sélectionné */
+        .point-selected {
+            fill: #7DE2DF !important;
+            stroke: #1A1D2E;
+            stroke-width: 2.5px;
+            opacity: 1 !important;
+            animation: selected-pulse 1.8s ease-in-out infinite;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        @keyframes selected-pulse {
+            0%, 100% {
+                filter: drop-shadow(0 0 2px #35ACBE);
+                transform: scale(1);
+            }
+          
+            50% {
+                filter: drop-shadow(0 0 9px #35ACBE);
+                transform: scale(1.5);
+            }
+        }
+
+        .legend-dot.hotspot {
+            background: var(--danger);
+        }
+
+        .graph-container {
+            background: #FCFDFE;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 10px;
+        }
+
+        #graphique {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .graph-explanation {
+            margin: 13px 0 0;
+            padding: 12px 14px;
+            background: var(--soft-blue);
+            border-radius: 8px;
+            color: #42636B;
+            font-size: 12px;
+        }
+
+        /* DETAIL */
+
+        #detail-placeholder {
+            color: var(--muted);
+            padding: 15px 0;
+            font-size: 13px;
+        }
+
+        .detail-path {
+            color: var(--secondary);
+            font-size: 14px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+            margin: 0 0 18px;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .detail-stat {
+            background: var(--background);
+            border: 1px solid var(--border);
+            padding: 13px;
+            border-radius: 8px;
+        }
+
+        .detail-stat span {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .detail-stat strong {
+            display: block;
+            font-size: 18px;
+            margin-top: 4px;
+        }
+
+        .detail-block {
+            margin-top: 22px;
+        }
+
+        .detail-block h3 {
+            font-size: 13px;
+            margin: 0 0 10px;
+        }
+
+        .detail-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            max-height: 280px;
+            overflow-y: auto;
+        }
+
+        .detail-list li {
+            padding: 9px 11px;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .detail-list li:nth-child(even) {
+            background: #FAFBFC;
+        }
+
+        .empty-item {
+            color: var(--muted);
+            font-style: italic;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            margin-left: 5px;
+        }
+
+        .badge-hidden {
+            background: #FFF1E3;
+            color: #A96B1B;
+        }
+
+        .badge-static {
+            background: var(--soft-teal);
+            color: #187F79;
+        }
+
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 20px 0;
+            color: var(--muted);
+            text-align: center;
+            font-size: 11px;
+        }
+
+        @media (max-width: 850px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .sort-guide {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .detail-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 520px) {
+            .container {
+                width: calc(100% - 24px);
+            }
+
+            main {
+                padding-top: 18px;
+            }
+
+            .panel {
+                padding: 15px;
+            }
+
+            .summary-grid {
+                gap: 9px;
+            }
+
+            .stat-card {
+                padding: 13px;
+            }
+
+            .stat-value {
+                font-size: 21px;
+            }
+
+            .sort-guide {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .detail-grid {
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="container header-content">
+        <div class="brand">
+            <div class="brand-icon">D</div>
+            <div>
+                <h1>Debtect</h1>
+                <p>Analyse de dette technique PHP</p>
+            </div>
+        </div>
+        <span class="header-tag">Dashboard d'analyse</span>
+    </div>
+</header>
+
+<main class="container">
+
+    <!-- IMPORT -->
+    <section class="section">
+        <div class="panel">
+            <div class="import-panel">
+                <div class="import-description">
+                    <strong>Importer un rapport d'analyse</strong>
+                    <span>Sélectionne le fichier JSON généré par Debtect.</span>
+                </div>
+
+                <div>
+                    <label class="file-label" for="fichier">
+                        <span>↑</span> Choisir un fichier JSON
+                    </label>
+                    <input type="file" id="fichier" accept=".json,application/json">
+                    <div id="nom-fichier">Aucun fichier sélectionné</div>
+                </div>
+            </div>
+
+            <div id="erreur" role="alert"></div>
+        </div>
+    </section>
+
+    <!-- SUMMARY -->
+    <section class="section">
+        <div class="section-heading">
+            <div>
+                <h2>Vue d'ensemble</h2>
+                <p>Indicateurs principaux du dernier rapport chargé.</p>
+            </div>
+        </div>
+
+        <div id="resume" class="summary-grid">
+            <div class="stat-card">
+                <span class="stat-label">État du rapport</span>
+                <strong class="stat-value">—</strong>
+                <div class="stat-note">En attente d'un fichier</div>
+            </div>
+        </div>
+
+        <div id="projet-info" class="project-info"></div>
+    </section>
+
+    <!-- TABLE -->
+    <section class="section">
+        <div class="section-heading">
+            <div>
+                <h2>Classement des hotspots</h2>
+                <p>Les fichiers présentant le score de dette technique le plus élevé.</p>
+            </div>
+        </div>
+
+        <div class="panel">            
+            <div class="table-intro">
+                <div>
+                    <p>Recherche un fichier par son nom ou son chemin.</p>
+                    <input
+                        type="search"
+                        id="recherche-fichier"
+                        placeholder="Ex : Model.php, Document.php..."
+                        autocomplete="off"
+                    >
+                </div>
+                <span class="result-count" id="nombre-resultats">
+                    20 premiers fichiers
+                </span>
+            </div>            
+
+            <div class="sort-guide">
+                <div class="sort-item">
+                    <strong>Complexité ↓</strong>
+                    <span>Nombre de décisions dans le code. Plus élevé = code plus complexe.</span>
+                </div>
+                <div class="sort-item">
+                    <strong>Churn ↓</strong>
+                    <span>Nombre de modifications Git. Plus élevé = fichier plus modifié.</span>
+                </div>
+                <div class="sort-item">
+                    <strong>Score ↓</strong>
+                    <span>Complexité × churn. Plus élevé = hotspot plus important.</span>
+                </div>
+                <div class="sort-item">
+                    <strong>Chemin A → Z</strong>
+                    <span>Classement alphabétique du chemin du fichier.</span>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rang</th>
+                            <th data-colonne="chemin" title="Trier par chemin">Fichier <span class="sort-arrow"></span></th>
+                            <th data-colonne="complexite_totale" title="Trier par complexité">Complexité <span class="sort-arrow"></span></th>
+                            <th data-colonne="churn" title="Trier par nombre de modifications Git">Churn <span class="sort-arrow"></span></th>
+                            <th data-colonne="score_hotspot" title="Trier par score hotspot">Score hotspot <span class="sort-arrow"></span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableau"></tbody>
+                </table>
+            </div>
+
+            <div class="table-footer">
+                Le classement affiche les 20 premiers fichiers selon le critère sélectionné.
+                Le score hotspot est calculé par Debtect : complexité × churn.
+            </div>
+        </div>
+    </section>
+
+    <!-- GRAPH -->
+    <section class="section">
+        <div class="section-heading">
+            <div>
+                <h2>Distribution des fichiers</h2>
+                <p>Relation entre complexité du code et historique des modifications.</p>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="graph-legend">
+                <div class="legend-item">
+                    <span class="legend-dot"></span>
+                    Fichiers analysés
+                </div>
+                <div class="legend-item">
+                    <span class="legend-dot hotspot"></span>
+                    Top 20 des hotspots
+                </div>
+            </div>
+
+            <div class="graph-container">
+                <svg id="graphique" viewBox="0 0 800 480"
+                    xmlns="http://www.w3.org/2000/svg"
+                    role="img" aria-label="Nuage de points churn et complexité">
+                </svg>
+            </div>
+
+            <p class="graph-explanation">
+                <strong>Comment lire ce graphique ?</strong>
+                L'axe horizontal représente le churn (modifications Git).
+                L'axe vertical représente la complexité totale.
+                Les fichiers situés en haut à droite cumulent forte complexité et
+                nombreuses modifications : ce sont les zones à examiner en priorité.
+                Les points rouges représentent les 20 hotspots les mieux classés.
+                Clique sur un point pour consulter le fichier.
+            </p>
+        </div>
+    </section>
+
+    <!-- DETAIL -->
+    <section class="section" id="detail">
+        <div class="section-heading">
+            <div>
+                <h2>Analyse détaillée</h2>
+                <p>Informations techniques sur le fichier sélectionné.</p>
+            </div>
+        </div>
+
+        <div class="panel" id="detail-contenu">
+            <p id="detail-placeholder">
+                Sélectionne un fichier dans le tableau ou dans le graphique
+                pour afficher son analyse détaillée.
+            </p>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    Debtect — Outil d'analyse de dette technique PHP
+</footer>
+
+<script>
+    let rapport = null;
+
+    const fichierInput = document.getElementById("fichier");
+    const resume = document.getElementById("resume");
+    const tableau = document.getElementById("tableau");
+    const graphique = document.getElementById("graphique");
+    const detailContenu = document.getElementById("detail-contenu");
+    const erreur = document.getElementById("erreur");
+    const nomFichier = document.getElementById("nom-fichier");
+    const rechercheInput = document.getElementById("recherche-fichier");
+
+    const etatTri = {
+        colonne: "score_hotspot",
+        sens: "desc"
+    };
+
+    rechercheInput.addEventListener("input", afficherTableau);
+
+    let fichierSelectionne = null;
+
+    fichierInput.addEventListener("change", chargerRapport);
+
+    async function chargerRapport(event) {
+        const file = event.target.files[0];
+
+        if (!file) return;
+
+        try {
+            const texte = await file.text();
+            const donnees = JSON.parse(texte);
+
+            if (
+                !donnees ||
+                !Array.isArray(donnees.fichiers) ||
+                !Array.isArray(donnees.fichiers_echec) ||
+                !Array.isArray(donnees.couplages)
+            ) {
+                throw new Error("Structure du rapport invalide.");
+            }
+
+            rapport = donnees;
+            fichierSelectionne = null;
+
+            erreur.style.display = "none";
+            erreur.textContent = "";
+            nomFichier.textContent = file.name;
+
+            afficherResume();
+            afficherTableau();
+            afficherGraphique();
+            afficherDetailVide();
+            fichierInput.value = "";
+
+        } catch (e) {
+            rapport = null;
+            resume.replaceChildren();
+            tableau.replaceChildren();
+            graphique.replaceChildren();
+            detailContenu.replaceChildren();
+
+            erreur.textContent = "Impossible de lire le rapport : " + e.message;
+            erreur.style.display = "block";
+        }
+    }
+
+    function afficherResume() {
+        resume.replaceChildren();
+
+        const statistiques = [
+            {
+                label: "Fichiers analysés",
+                valeur: rapport.fichiers.length,
+                note: "Fichiers PHP traités",
+                classe: "accent"
+            },
+            {
+                label: "Échecs d'analyse",
+                valeur: rapport.fichiers_echec.length,
+                note: "Fichiers non analysés correctement",
+                classe: "danger"
+            },
+            {
+                label: "Couplages temporels",
+                valeur: rapport.couplages.length,
+                note: "Paires de fichiers identifiées",
+                classe: "teal"
+            },
+            {
+                label: "Couplages cachés",
+                valeur: rapport.couplages.filter(c => !c.lien_statique).length,
+                note: "Liens non détectés dans les dépendances statiques",
+                classe: "dark"
+            }
+        ];
+
+        for (const stat of statistiques) {
+            const bloc = document.createElement("div");
+            bloc.className = "stat-card " + stat.classe;
+
+            const label = document.createElement("span");
+            label.className = "stat-label";
+            label.textContent = stat.label;
+
+            const valeur = document.createElement("strong");
+            valeur.className = "stat-value";
+            valeur.textContent = stat.valeur.toLocaleString("fr-FR");
+
+            const note = document.createElement("div");
+            note.className = "stat-note";
+            note.textContent = stat.note;
+
+            bloc.append(label, valeur, note);
+            resume.append(bloc);
+        }
+
+        const info = document.getElementById("projet-info");
+        info.replaceChildren();
+
+        const projet = document.createElement("div");
+        projet.textContent = "Projet : " + rapport.chemin_projet;
+
+        const date = document.createElement("div");
+        date.textContent = "Date d'analyse : " + rapport.date_analyse;
+
+        const duree = document.createElement("div");
+        duree.textContent = "Durée : " + Number(rapport.duree).toFixed(2) + " secondes";
+
+        info.append(projet, date, duree);
+    }
+
+    function afficherTableau() {
+        if (!rapport) return;
+        tableau.replaceChildren();
+
+        const fichiers = [...rapport.fichiers].sort((a, b) => {
+            const colonne = etatTri.colonne;
+            const sens = etatTri.sens === "asc" ? 1 : -1;
+
+            let comparaison;
+
+            if (colonne === "chemin") {
+                comparaison = a.chemin.localeCompare(b.chemin);
+            } else {
+                comparaison = a[colonne] - b[colonne];
+            }
+
+            if (comparaison === 0) {
+                return a.chemin.localeCompare(b.chemin);
+            }
+
+            return comparaison * sens;
+        });
+        
+        const rangsHotspots = new Map(
+            [...rapport.fichiers]
+                .sort((a, b) =>
+                    b.score_hotspot - a.score_hotspot ||
+                    a.chemin.localeCompare(b.chemin)
+                )
+                .map((f, index) => [f.chemin, index + 1])
+        );
+
+        // Mise à jour des indicateurs de tri.
+        document.querySelectorAll("th[data-colonne]").forEach(th => {
+            const active = th.dataset.colonne === etatTri.colonne;
+            th.classList.toggle("active-sort", active);
+
+            const fleche = th.querySelector(".sort-arrow");
+
+            if (active) {
+                fleche.textContent = etatTri.sens === "asc" ? "▲" : "▼";
+            } else {
+                fleche.textContent = "";
+            }
+        });
+
+        const recherche = rechercheInput.value.trim().toLowerCase();
+
+        const fichiersFiltres = fichiers.filter(f =>
+            f.chemin.toLowerCase().includes(recherche)
+        );
+
+        const premiers = fichiersFiltres.slice(0, 20);
+
+        if (premiers.length === 0) {
+            const ligne = document.createElement("tr");
+            const cellule = document.createElement("td");
+                
+            cellule.colSpan = 5;
+            cellule.textContent = "Aucun fichier trouvé.";
+            cellule.className = "empty-item";
+                
+            ligne.append(cellule);
+            tableau.append(ligne);
+        }
+        
+        premiers.forEach((fichier, index) => {
+            const ligne = document.createElement("tr");
+
+            if (fichierSelectionne === fichier.chemin) {
+                ligne.classList.add("selected");
+            }
+
+            const valeurs = [
+                rangsHotspots.get(fichier.chemin),
+                fichier.chemin,
+                fichier.complexite_totale,
+                fichier.churn,
+                fichier.score_hotspot
+            ];
+
+            valeurs.forEach((valeur, i) => {
+                const cellule = document.createElement("td");
+                cellule.textContent = valeur;
+
+                if (i === 0) cellule.className = "rank";
+                if (i === 1) cellule.className = "path";
+                if (i >= 2) cellule.className = "number";
+                if (i === 4) cellule.className = "score";
+
+                ligne.append(cellule);
+            });
+
+            ligne.addEventListener("click", () => {
+                fichierSelectionne = fichier.chemin;
+
+                afficherTableau();
+                afficherGraphique();
+                afficherDetail(fichier);
+
+                allerAuDetail();
+            });
+
+            tableau.append(ligne);
+        });
+
+        document.getElementById("nombre-resultats").textContent =
+            fichiersFiltres.length + " résultat(s) — " +
+            Math.min(20, fichiersFiltres.length) + " affiché(s)";
+    }
+
+    document.querySelectorAll("th[data-colonne]").forEach(th => {
+        th.addEventListener("click", () => {
+            const colonne = th.dataset.colonne;
+
+            if (etatTri.colonne === colonne) {
+                etatTri.sens = etatTri.sens === "asc" ? "desc" : "asc";
+            } else {
+                etatTri.colonne = colonne;
+                etatTri.sens = colonne === "chemin" ? "asc" : "desc";
+            }
+
+            afficherTableau();
+        });
+    });
+
+    function afficherGraphique() {
+        graphique.replaceChildren();
+
+        const largeur = 800;
+        const hauteur = 480;
+        const margeGauche = 75;
+        const margeDroite = 30;
+        const margeHaut = 30;
+        const margeBas = 65;
+
+        const largeurUtile = largeur - margeGauche - margeDroite;
+        const hauteurUtile = hauteur - margeHaut - margeBas;
+
+        const churnMax = Math.max(
+            1,
+            ...rapport.fichiers.map(f => f.churn)
+        );
+
+        const complexiteMax = Math.max(
+            1,
+            ...rapport.fichiers.map(f => f.complexite_totale)
+        );
+
+        const hotspots = new Set(
+            [...rapport.fichiers]
+                .sort((a, b) => b.score_hotspot - a.score_hotspot)
+                .slice(0, 20)
+                .map(f => f.chemin)
+        );
+
+        // Grille et graduations.
+        for (let i = 0; i <= 4; i++) {
+            const x = margeGauche + (i / 4) * largeurUtile;
+            const y = margeHaut + (i / 4) * hauteurUtile;
+
+            ajouterLigneSVG(
+                graphique, x, margeHaut, x, hauteur - margeBas,
+                "#E8EDF1", 1
+            );
+
+            ajouterLigneSVG(
+                graphique, margeGauche, y, largeur - margeDroite, y,
+                "#E8EDF1", 1
+            );
+
+            ajouterTexteSVG(
+                graphique, x, hauteur - margeBas + 22,
+                Math.round((i / 4) * churnMax),
+                "middle"
+            );
+
+            ajouterTexteSVG(
+                graphique, margeGauche - 12, y + 4,
+                Math.round(complexiteMax * (1 - i / 4)),
+                "end"
+            );
+        }
+
+        // Axes.
+        ajouterLigneSVG(
+            graphique,
+            margeGauche, margeHaut,
+            margeGauche, hauteur - margeBas,
+            "#1A1D2E", 2
+        );
+
+        ajouterLigneSVG(
+            graphique,
+            margeGauche, hauteur - margeBas,
+            largeur - margeDroite, hauteur - margeBas,
+            "#1A1D2E", 2
+        );
+
+        ajouterTexteSVG(
+            graphique,
+            largeur / 2, hauteur - 12,
+            "Churn — nombre de modifications Git",
+            "middle"
+        );
+
+        ajouterTexteSVG(
+            graphique,
+            margeGauche, 15,
+            "Complexité totale"
+        );
+
+        // Création d'un point du graphique.
+        function dessinerPoint(fichier) {
+            const x = margeGauche +
+                (fichier.churn / churnMax) * largeurUtile;
+        
+            const y = hauteur - margeBas -
+                (fichier.complexite_totale / complexiteMax) * hauteurUtile;
+        
+            const cercle = document.createElementNS(
+                "http://www.w3.org/2000/svg", "circle"
+            );
+        
+            cercle.setAttribute("cx", x);
+            cercle.setAttribute("cy", y);
+            cercle.setAttribute("r", hotspots.has(fichier.chemin) ? 4.5 : 2.8);
+        
+            if (fichier.chemin === fichierSelectionne) {
+                cercle.classList.add("point-selected");
+            } else {
+                cercle.setAttribute(
+                    "fill",
+                    hotspots.has(fichier.chemin) ? "#D94F5C" : "#35ACBE"
+                );
+            }
+        
+            cercle.setAttribute(
+                "opacity",
+                hotspots.has(fichier.chemin) ? "0.95" : "0.6"
+            );
+        
+            cercle.style.cursor = "pointer";
+        
+            const titre = document.createElementNS(
+                "http://www.w3.org/2000/svg", "title"
+            );
+        
+            titre.textContent =
+                fichier.chemin +
+                "\nComplexité : " + fichier.complexite_totale +
+                "\nChurn : " + fichier.churn +
+                "\nScore : " + fichier.score_hotspot;
+        
+            cercle.append(titre);
+        
+            cercle.addEventListener("click", () => {
+                fichierSelectionne = fichier.chemin;
+            
+                afficherTableau();
+                afficherGraphique();
+                afficherDetail(fichier);
+            
+                allerAuDetail();
+            });
+        
+            graphique.append(cercle);
+        }
+
+        // 1. Fichiers normaux.
+        for (const fichier of rapport.fichiers) {
+            if (
+                !hotspots.has(fichier.chemin) &&
+                fichier.chemin !== fichierSelectionne
+            ) {
+                dessinerPoint(fichier);
+            }
+        }
+
+        // 2. Hotspots.
+        for (const fichier of rapport.fichiers) {
+            if (
+                hotspots.has(fichier.chemin) &&
+                fichier.chemin !== fichierSelectionne
+            ) {
+                dessinerPoint(fichier);
+            }
+        }
+
+        // 3. Fichier sélectionné : toujours dessiné au-dessus.
+        if (fichierSelectionne) {
+            const selection = rapport.fichiers.find(
+                f => f.chemin === fichierSelectionne
+            );
+        
+            if (selection) {
+                dessinerPoint(selection);
+            }
+        }
+    }
+
+    function ajouterLigneSVG(svg, x1, y1, x2, y2, couleur, epaisseur) {
+        const ligne = document.createElementNS(
+            "http://www.w3.org/2000/svg", "line"
+        );
+
+        ligne.setAttribute("x1", x1);
+        ligne.setAttribute("y1", y1);
+        ligne.setAttribute("x2", x2);
+        ligne.setAttribute("y2", y2);
+        ligne.setAttribute("stroke", couleur);
+        ligne.setAttribute("stroke-width", epaisseur);
+
+        svg.append(ligne);
+    }
+
+    function ajouterTexteSVG(svg, x, y, contenu, alignement = "start") {
+        const texte = document.createElementNS(
+            "http://www.w3.org/2000/svg", "text"
+        );
+
+        texte.setAttribute("x", x);
+        texte.setAttribute("y", y);
+        texte.setAttribute("fill", "#737B8C");
+        texte.setAttribute("font-size", "11");
+        texte.setAttribute("text-anchor", alignement);
+        texte.textContent = contenu;
+
+        svg.append(texte);
+    }
+
+    function afficherDetailVide() {
+        detailContenu.replaceChildren();
+
+        const message = document.createElement("p");
+        message.id = "detail-placeholder";
+        message.textContent =
+            "Sélectionne un fichier dans le tableau ou dans le graphique " +
+            "pour afficher son analyse détaillée.";
+
+        detailContenu.append(message);
+    }
+
+    function afficherDetail(fichier) {
+        detailContenu.replaceChildren();
+
+        const chemin = document.createElement("h3");
+        chemin.className = "detail-path";
+        chemin.textContent = fichier.chemin;
+
+        detailContenu.append(chemin);
+
+        // Indicateurs du fichier.
+        const grille = document.createElement("div");
+        grille.className = "detail-grid";
+
+        const statistiques = [
+            ["Lignes", fichier.nb_lignes],
+            ["Churn", fichier.churn],
+            ["Complexité totale", fichier.complexite_totale],
+            ["Score hotspot", fichier.score_hotspot]
+        ];
+
+        for (const [nom, valeur] of statistiques) {
+            const bloc = document.createElement("div");
+            bloc.className = "detail-stat";
+
+            const label = document.createElement("span");
+            label.textContent = nom;
+
+            const nombre = document.createElement("strong");
+            nombre.textContent = valeur;
+
+            bloc.append(label, nombre);
+            grille.append(bloc);
+        }
+
+        detailContenu.append(grille);
+
+        // Fonctions.
+        ajouterListe(
+            detailContenu,
+            "Fonctions les plus complexes",
+            [...fichier.fonctions]
+                .sort((a, b) => b.complexite - a.complexite)
+                .slice(0, 10)
+                .map(f =>
+                    `${f.nom} — lignes ${f.ligne_debut}-${f.ligne_fin} — complexité ${f.complexite}`
+                )
+        );
+
+        // Dépendances.
+        ajouterListe(
+            detailContenu,
+            "Dépend de",
+            fichier.dependances
+        );
+
+        // Utilisé par.
+        const utilisateurs = rapport.fichiers
+            .filter(f => f.dependances.includes(fichier.chemin))
+            .map(f => f.chemin);
+
+        ajouterListe(
+            detailContenu,
+            `Utilisé par (${utilisateurs.length} fichiers)`,
+            utilisateurs
+        );
+
+        // Couplages temporels.
+        const couplages = rapport.couplages.filter(c =>
+            c.fichier_a === fichier.chemin ||
+            c.fichier_b === fichier.chemin
+        );
+
+        const titreCouplages = document.createElement("h3");
+        titreCouplages.textContent =
+            `Couplages temporels (${couplages.length}) parmi les 200 plus forts`;
+
+        detailContenu.append(titreCouplages);
+
+        const listeCouplages = document.createElement("ul");
+        listeCouplages.className = "detail-list";
+
+        if (couplages.length === 0) {
+            ajouterElementVide(listeCouplages);
+        }
+
+        for (const c of couplages) {
+            const autre = c.fichier_a === fichier.chemin
+                ? c.fichier_b
+                : c.fichier_a;
+
+            const li = document.createElement("li");
+
+            const nom = document.createElement("strong");
+            nom.textContent = autre;
+
+            const infos = document.createElement("span");
+            infos.textContent =
+                ` — ${c.commits_communs} commits communs — degré ${Number(c.degre).toFixed(2)}`;
+
+            const badge = document.createElement("span");
+            badge.className = c.lien_statique
+                ? "badge badge-static"
+                : "badge badge-hidden";
+
+            badge.textContent = c.lien_statique ? "Lien statique" : "Lien caché";
+
+            li.append(nom, infos, badge);
+            listeCouplages.append(li);
+        }
+
+        detailContenu.append(listeCouplages);
+    }
+
+    function ajouterListe(conteneur, titreTexte, elements) {
+        const bloc = document.createElement("div");
+        bloc.className = "detail-block";
+
+        const titre = document.createElement("h3");
+        titre.textContent = `${titreTexte} (${elements.length})`;
+
+        const liste = document.createElement("ul");
+        liste.className = "detail-list";
+
+        if (elements.length === 0) {
+            ajouterElementVide(liste);
+        } else {
+            for (const element of elements) {
+                const li = document.createElement("li");
+                li.textContent = element;
+                liste.append(li);
+            }
+        }
+
+        bloc.append(titre, liste);
+        conteneur.append(bloc);
+    }
+
+    function ajouterElementVide(liste) {
+        const li = document.createElement("li");
+        li.className = "empty-item";
+        li.textContent = "Aucun élément.";
+        liste.append(li);
+    }
+
+    function allerAuDetail() {
+        requestAnimationFrame(() => {
+            document.getElementById("detail").scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        });
+    }
+</script>
+
+</body>
 </html>

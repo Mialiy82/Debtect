@@ -1,7 +1,7 @@
 {
   "chemin_projet": "D:\\Study\\ProjFinAnnée\\Test_PHP\\akaunting",
-  "date_analyse": "2026-11-13T14:08:13",
-  "duree": 6.5885765999992145,
+  "date_analyse": "2026-11-23T05:57:24",
+  "duree": 83.0059339000145,
   "fichiers": [
     {
       "chemin": "app/Models/Document/Document.php",
